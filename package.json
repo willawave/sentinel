@@ -1,0 +1,11 @@
+{
+  "name": "sentinel",
+  "version": "1.0.0",
+  "description": "An AI agent that catches weather problems in a job schedule before the crews roll out.",
+  "scripts": {},
+  "keywords": [],
+  "author": "WillaWave LLC",
+  "license": "MIT",
+  "packageManager": "pnpm@10.28.2",
+  "private": true
+}

@@ -1,0 +1,60 @@
+# Sentinel
+
+**An AI agent that catches weather problems in a job schedule before the crews roll out.**
+
+Sentinel watches the forecast for every scheduled job, decides which jobs are at risk, proposes a reschedule, and drafts customer notices. Nothing reaches a customer or changes the schedule until a person approves it.
+
+Built for weather-sensitive operations: roofing, ag spraying, concrete, construction, and field service.
+
+> **Status:** in active development, built in public one lesson at a time.
+> Currently on **Lesson 1 of 24**. See [LESSONS.md](LESSONS.md) for the build log.
+
+---
+
+## What it does
+
+1. **Perceive:** reads the job schedule and National Weather Service forecasts for each job site.
+2. **Reason:** checks each job against its weather limits (wind, rain, temperature) and explains the risk in plain language.
+3. **Plan:** proposes new dates that respect crew capacity, travel, and customer priority.
+4. **Act, with approval:** drafts customer notices and schedule changes for a dispatcher to approve.
+5. **Remember:** learns from what dispatchers approve or change.
+
+## Roadmap
+
+| Month | Milestone |
+| --- | --- |
+| Nov 2026 | Hand-built agent loop that explains which jobs are at risk |
+| Dec 2026 | Evaluation suite: scored against historical weather in CI |
+| Jan 2027 | Planning, memory, and an Angular approval dashboard |
+| Feb 2027 | Tools as MCP servers, with validation and safe retries |
+| Mar 2027 | Deployed, scheduled, logged, red-teamed, and cost-tuned |
+| Apr 2027 | Public demo, eval report, and case study |
+
+Each lesson is tagged (`lesson-01`, `lesson-02`, ...) so you can see how the system was built step by step.
+
+## Tech stack
+
+- **Agent:** Node.js + TypeScript, Claude via the Anthropic API
+- **Data:** National Weather Service API (api.weather.gov), Firebase SQL Connect
+- **Dashboard:** Angular, NgRx Signals, Angular Material, Tailwind (from Lesson 13)
+- **Hosting:** Firebase Hosting, Google Cloud Run
+
+## Run it locally
+
+```bash
+git clone https://github.com/willawave/sentinel.git
+cd sentinel/agent
+pnpm install
+cp .env.example .env   # add your ANTHROPIC_API_KEY
+pnpm exec tsx index.ts
+```
+
+## Data and safety
+
+- Uses only seed data and public NWS forecasts. No real customer data.
+- API keys live in `.env`, which is never committed.
+- Any action that reaches a customer requires human approval.
+
+## About
+
+Built by Bradley Biehl, [WillaWave LLC](https://willawave.com), Omaha, NE. Senior software engineer and former Air Force weather officer, building production AI agents for operations teams.
