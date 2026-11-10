@@ -41,12 +41,14 @@ Each lesson is tagged (`lesson-01`, `lesson-02`, ...) so you can see how the sys
 
 ## Run it locally
 
+**Prerequisites:** Node.js 24 (see `.nvmrc`), pnpm 10 (`corepack enable pnpm`), and an Anthropic API key from the [Claude Console](https://platform.claude.com/settings/keys).
+
 ```bash
 git clone https://github.com/willawave/sentinel.git
 cd sentinel/agent
 pnpm install
-cp .env.example .env   # add your ANTHROPIC_API_KEY
-pnpm exec tsx index.ts
+cp ../.env.example ../.env   # add your ANTHROPIC_API_KEY
+pnpm exec tsx src/index.ts
 ```
 
 ## Data and safety
@@ -54,6 +56,10 @@ pnpm exec tsx index.ts
 - Uses only seed data and public NWS forecasts. No real customer data.
 - API keys live in `.env`, which is never committed.
 - Any action that reaches a customer requires human approval.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
 
 ## About
 
