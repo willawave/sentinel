@@ -2,7 +2,7 @@
 Weather-risk ops agent, built lesson by lesson (see LESSONS.md). One repo, tag per lesson.
 
 ## Rules
-- Lessons 1–4: I write all agent code by hand. Explain, review, or answer questions — don't write or edit files in agent/.
+- Claude may write agent code. I read every line, predict results before running, and must be able to explain each line. Lesson time goes to Predict / Break / Explain.
 - No frameworks until I've hand-built what they replace.
 - Secrets live in .env (gitignored). Never read, print, or commit it.
 - Seed data and public api.weather.gov only. No real client data.
