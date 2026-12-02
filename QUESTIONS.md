@@ -22,3 +22,7 @@ Memory doesn't replace stateless calls; it's built on them. Claude Code loads CL
 
 - [ ] _What would 30 turns actually cost? Measure it in Lesson 03._
 - [ ] _When should I use `countTokens` before sending vs. `usage` (L04)_
+
+## Parked terms
+- [ ] **agents**: add to GLOSSARY in L03, linked to the hand-built loop.
+- [ ] **workflows**: add in L03, contrasted with agents (which steps are fixed code vs. model decisions).
