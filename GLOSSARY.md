@@ -2,7 +2,7 @@
 
 A term only goes in once there's code in the repo that uses it. Terms are grouped by the lesson that introduced them, and each lesson heading links to that lesson's tag. When a later lesson deepens a term, add a "(revisited)" line under that lesson instead of moving the original.
 
-## Lesson 01: First API call ([code](https://github.com/<you>/sentinel/tree/lesson-01))
+## Lesson 01: First API call ([code](https://github.com/willawave/sentinel/tree/lesson-01))
 
 - **input/output tokens:** What you send vs. what the model writes. They're priced separately; on Haiku 5.5, output costs 5× input.
 - **max_tokens:** A hard cap on output length. Hitting it gives `stop_reason: max_tokens`.
