@@ -21,14 +21,14 @@ Built for weather-sensitive operations: roofing, ag spraying, concrete, construc
 
 ## Roadmap
 
-| Month | Milestone |
-| --- | --- |
-| Nov 2026 | Hand-built agent loop that explains which jobs are at risk |
-| Dec 2026 | Evaluation suite: scored against historical weather in CI |
-| Jan 2027 | Planning, memory, and an Angular approval dashboard |
-| Feb 2027 | Tools as MCP servers, with validation and safe retries |
-| Mar 2027 | Deployed, scheduled, logged, red-teamed, and cost-tuned |
-| Apr 2027 | Public demo, eval report, and case study |
+| Milestone | Lessons | Outcome |
+| --- | --- | --- |
+| M1 · Hand-built agent | 1–4 | Hand-built agent loop that explains which jobs are at risk |
+| M2 · Evaluated | 5–8 | Evaluation suite: scored against historical weather in CI, with tracing |
+| M3 · Plans, remembers, asks | 9–13 | Planning, memory, and an Angular approval dashboard |
+| M4 · Hardened tools | 14–16 | Tools as MCP servers, with validation and safe retries |
+| M5 · Production | 17–20 | Deployed, scheduled, logged, red-teamed, and cost-tuned |
+| M6 · Ship and sell | 21–24 | Public demo, eval report, and case study |
 
 Each lesson is tagged (`lesson-01`, `lesson-02`, ...) so you can see how the system was built step by step.
 
