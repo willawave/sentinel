@@ -7,7 +7,7 @@ Sentinel watches the forecast for every scheduled job, decides which jobs are at
 Built for weather-sensitive operations: roofing, ag spraying, concrete, construction, and field service.
 
 > **Status:** in active development, built in public one lesson at a time.
-> Currently on **Lesson 1 of 24**. See [LESSONS.md](LESSONS.md) for the build log.
+> Currently on **Lesson 2 of 24**. See [LESSONS.md](LESSONS.md) for the build log.
 
 ---
 

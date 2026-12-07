@@ -23,6 +23,17 @@ Memory doesn't replace stateless calls; it's built on them. Claude Code loads CL
 - [ ] _What would 30 turns actually cost? Measure it in Lesson 03._
 - [ ] _When should I use `countTokens` before sending vs. `usage` (L04)_
 
+## Lesson 02 - First tool
+- [X] _What exactly is in call 2's `messages`?_
+`[0] user` question → `[1] assistant` call 1's content (the `tool_use` block) → `[2] user` the `tool_result`. `tools`, `system` and `model` are top-level parameters, not messages, but they're resent on every call too.
+- [X] _Why is `max_tokens` dangerous in the middle of a `tool_use`?_
+The cap can cut off the `input` JSON, leaving a call that looks valid but is missing arguments. Treat `stop_reason: max_tokens` as a failure and never run that tool call.
+- [ ] _The model doesn't know today's date. It worked out "tomorrow = Tue Dec 8" from NWS period names. Pass the run date explicitly (L04)._
+- [ ] _When should I force `tool_choice` (`any` / `{type: "tool"}`) instead of `auto`? (L05 structured output)_
+- [ ] _In run B the model asked "which London?" instead of guessing. How do we make ambiguity a scored behavior? (L06 evals, L10 wrong assumptions)_
+
 ## Parked terms
 - [ ] **agents**: add to GLOSSARY in L03, linked to the hand-built loop.
 - [ ] **workflows**: add in L03, contrasted with agents (which steps are fixed code vs. model decisions).
+- [ ] **context window**, **hard vs. soft context failure** (from L00): add in L04 with the 200-jobs break.
+- [ ] **tool_choice** (from L00): add in L05, when code first sets it.
