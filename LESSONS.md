@@ -11,3 +11,10 @@
 **Learned:** In call 1 the model produces only a request, `get_forecast {lat, lon}` (111 tokens), and stops. My code makes the HTTP call, and the model writes the forecast in call 2. Its default is to act; the description is where a tool's limits live.
 **Client version:** When Sentinel checks the weather, the AI decides it needs a forecast and writes a request for it. Sentinel's own code fetches the forecast from the National Weather Service and hands it back, so the AI never touches outside systems directly.
 **Anchor:** This is like a forecaster sending an observer out for a special observation, or a test conductor directing a tester through the test steps: one asks, the other goes and measures.
+
+## Lesson 02.5 - Loop vs. fake model
+**Built:** `loop.ts`, an agent loop I wrote from a blank file against a scripted fake model (no API key, $0). It sends the conversation, runs the real `getForecast()` when asked, sends the result back as a `tool_result`, and stops on `end_turn` or at a 10-turn limit.
+**Broke:** (1) A stub that always asks for a tool ran 62 laps and made ~124 real NWS requests in 5 seconds, until I added a turn limit checked before each call. (2) A stub asking for `get_tide_chart` made my loop silently run `getForecast()` and send a forecast back as the "tide chart," because I never checked the tool name; now an unknown name gets `is_error: true`.
+**Learned:** I predicted a fake model meant NWS wouldn't be called. It was, because only the model was faked; my code makes every outside call. The model only labels its reply; my code decides when to stop.
+**Client version:** The AI is an input/output system that receives and returns messages. The AI decides the weather forecasts it needs, the code then gets those forecasts from the NWS API, and the AI formulates its suggestions based on the forecast data my code gives it.
+**Anchor:** The model is just another system under test that returns messages. This is like a forecaster working from model guidance: the NWS data is the guidance, the AI turns it into a recommendation, and my code runs the office around it.

@@ -23,3 +23,10 @@ A term only goes in once there's code in the repo that uses it. Terms are groupe
 - **input_schema:** A JSON Schema for the tool's arguments (`type`, `properties`, `required`, `minimum`/`maximum`). It shapes what the model writes but guarantees nothing at runtime: `input` arrives typed `unknown`, so code still checks it.
 - **tool description:** A prompt that tells the model when and how to use the tool, and its limits. Remove it and obvious calls still work (Omaha), but edge cases fail: without "US only," the model called NWS for London and got a 404.
 - **stop reason (revisited):** `tool_use` means the model wrote a request and stopped. Nothing has run yet; your code runs the tool and calls the model again.
+
+## Lesson 02.5: Loop vs. fake model ([code](https://github.com/willawave/sentinel/tree/lesson-02.5))
+
+- **agent loop:** A `while` loop in my code: send the conversation to the model → if it asks for a tool, run it and add the result → send again. In `loop.ts`, the model never runs anything; every `getForecast()` call and every `break` is my code.
+- **turn limit:** A hard cap on model calls (`MAX_TURNS = 10`), checked at the *top* of each lap so it fires before paying for another call. Hitting it logs `STOPPED` as a failure, not `DONE`. Break 1: without it, a stub that always asks ran 62 laps in 5 seconds.
+- **stop reason (revisited):** The model *labels* its reply (`tool_use` = "I need something", `end_turn` = "I'm finished"). It can't stop the loop: my code reads the label and `break`s. My first loop ignored it and kept calling a model that said `end_turn`.
+- **tool_result / tool_use_id (revisited):** Pushed as a `user` message with `tool_use_id: toolUse.id`. The fake model enforces the same pairing as the real API and returns a 400 if a `tool_use` goes unanswered. Break 2: an unknown tool name gets a `tool_result` with `is_error: true`, not a silent run of the wrong tool.

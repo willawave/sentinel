@@ -32,6 +32,12 @@ The cap can cut off the `input` JSON, leaving a call that looks valid but is mis
 - [ ] _When should I force `tool_choice` (`any` / `{type: "tool"}`) instead of `auto`? (L05 structured output)_
 - [ ] _In run B the model asked "which London?" instead of guessing. How do we make ambiguity a scored behavior? (L06 evals, L10 wrong assumptions)_
 
+## Lesson 02.5 - Loop vs. fake model
+- [ ] _The fake model ignores what I send back (NWS said "Sunny," it said "Rain likely"). Does real Claude read an `is_error` tool result and change course? (L03)_
+- [ ] _When the turn limit hits, the last `tool_use` is left unanswered in `messages`. Does that matter if a run is resumed later? (L09 typed state)_
+- [ ] _What's the right `MAX_TURNS` for Sentinel? Pick it from the 30-turn cost measurement. (L03)_
+- [ ] _`tsx` runs code with type errors; only the editor or `pnpm typecheck` catches them. Add typecheck to CI. (L07)_
+
 ## Parked terms
 - [ ] **agents**: add to GLOSSARY in L03, linked to the hand-built loop.
 - [ ] **workflows**: add in L03, contrasted with agents (which steps are fixed code vs. model decisions).

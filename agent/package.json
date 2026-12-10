@@ -6,7 +6,8 @@
   "private": true,
   "scripts": {
     "start": "tsx --env-file=../.env src/index.ts",
-    "typecheck": "tsc"
+    "typecheck": "tsc",
+    "loop": "tsx src/loop.ts"
   },
   "keywords": [],
   "author": "",
