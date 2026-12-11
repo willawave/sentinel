@@ -84,6 +84,11 @@ interface ForecastResponse {
 }
 
 export async function getForecast(lat: number, lon: number): Promise<Forecast> {
+  // Lesson 3 Break 1: simulate an NWS outage. Run with NWS_DOWN=1 pnpm loop
+  if (process.env.NWS_DOWN === "1") {
+    throw new Error("NWS 503 for /points: Service Unavailable (simulated outage)");
+  }
+
   // NWS redirects coordinates with more than 4 decimals, so round to keep it one request.
   const point = `${Number(lat.toFixed(4))},${Number(lon.toFixed(4))}`;
 

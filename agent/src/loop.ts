@@ -2,9 +2,9 @@
 //
 // Plumbing you can use (Claude wrote these):
 import type Anthropic from "@anthropic-ai/sdk";
-import { fakeModel, type Script } from "./fake-model.ts";
+import { type Script } from "./fake-model.ts";
+import { realModel } from "./real-model.ts";
 import { getForecast } from "./tools/get-forecast.ts";
-import { json } from "stream/consumers";
 
 // Run with:  pnpm loop                 (normal script)
 //            pnpm loop forever         (Break 1)
@@ -21,56 +21,73 @@ const messages: Anthropic.MessageParam[] = [
 
 // ---- Your loop starts here ----
 
-const MAX_TURNS = 10;
+const MAX_TURNS = 6;
+const MAX_ERRORS = 2;
 let count = 0;
+let errorCount = 0;
 while (true) {
   if (count >= MAX_TURNS) {
     console.log(`STOPPED: hit max turns (${MAX_TURNS}) - agent did not finish`);
     break;
   }
-  const reply = await fakeModel(messages, script);
-  console.log(JSON.stringify(reply, null, 2));
+  const reply = await realModel(messages);
+  // console.log(JSON.stringify(reply, null, 2));
   messages.push({ role: "assistant", content: reply.content });
   if (reply.stop_reason !== "tool_use") {
     console.log(`DONE: ${reply.stop_reason}`);
     break;
-  } else {
-    const toolUse = reply.content.find((b) => b.type === "tool_use");
-    console.log("TOOL_USE: ", toolUse);
-    if (!toolUse) {
-      throw new Error("stop_reason was tool_use but no tool_use block found");
-    }
-    if (toolUse.name !== "get_forecast") {
-      messages.push({
-        role: "user",
-        content: [
-          {
-            type: "tool_result",
-            tool_use_id: toolUse.id,
-            content: `Unknown tool: ${toolUse.name}. Available tools: get_forecast.`,
-            is_error: true,
-          },
-        ],
+  }
+  const toolUse = reply.content.filter((b) => b.type === "tool_use");
+  console.log("TOOL_USE: ", toolUse);
+  if (toolUse.length === 0) {
+    throw new Error("stop_reason was tool_use but no tool_use block found");
+  }
+  const results: Anthropic.ToolResultBlockParam[] = [];
+  for (const block of toolUse) {
+    if (block.name !== "get_forecast") {
+      results.push({
+        type: "tool_result",
+        tool_use_id: block.id,
+        content: `Unknown tool: ${block.name}. Available tools: get_forecast.`,
+        is_error: true,
       });
-      count++;
       continue;
     }
-    const { lat, lon } = toolUse.input as { lat: number; lon: number };
-    const forecast = await getForecast(lat, lon);
-    console.log(
-      `TOOL RAN: ${forecast.location} - ${forecast.periods[0].shortForecast}`,
-    );
-    messages.push({
-      role: "user",
-      content: [
-        {
-          type: "tool_result",
-          tool_use_id: toolUse.id,
-          content: JSON.stringify(forecast),
-        },
-      ],
-    });
-    count++;
+    const { lat, lon } = block.input as { lat: number; lon: number };
+    try {
+      const forecast = await getForecast(lat, lon);
+      console.log(
+        `TOOL RAN: ${forecast.location} - ${forecast.periods[0].shortForecast}`,
+      );
+      results.push({
+        type: "tool_result",
+        tool_use_id: block.id,
+        content: JSON.stringify(forecast),
+      });
+    } catch (err: unknown) {
+      results.push({
+        type: "tool_result",
+        tool_use_id: block.id,
+        content: err instanceof Error ? err.message : String(err),
+        is_error: true,
+      });
+      console.log(
+        "GET_FORECAST ERROR: ",
+        err instanceof Error ? err.message : String(err),
+      );
+    }
   }
+  messages.push({ role: "user", content: results });
+  if (results.some((b) => b.is_error)) {
+    errorCount++;
+  } else {
+    errorCount = 0;
+  }
+  if (errorCount >= MAX_ERRORS) {
+    console.log("STOPPED: forecast is unavailable");
+    break;
+  }
+  count++;
 }
-console.log("FULL_CONVERSATION:", JSON.stringify(messages, null, 2));
+
+// console.log("FULL_CONVERSATION:", JSON.stringify(messages, null, 2));

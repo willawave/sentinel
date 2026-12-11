@@ -7,7 +7,7 @@
   "scripts": {
     "start": "tsx --env-file=../.env src/index.ts",
     "typecheck": "tsc",
-    "loop": "tsx src/loop.ts"
+    "loop": "tsx --env-file=../.env src/loop.ts"
   },
   "keywords": [],
   "author": "",
