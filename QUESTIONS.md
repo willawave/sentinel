@@ -33,13 +33,22 @@ The cap can cut off the `input` JSON, leaving a call that looks valid but is mis
 - [ ] _In run B the model asked "which London?" instead of guessing. How do we make ambiguity a scored behavior? (L06 evals, L10 wrong assumptions)_
 
 ## Lesson 02.5 - Loop vs. fake model
-- [ ] _The fake model ignores what I send back (NWS said "Sunny," it said "Rain likely"). Does real Claude read an `is_error` tool result and change course? (L03)_
+- [X] _The fake model ignores what I send back (NWS said "Sunny," it said "Rain likely"). Does real Claude read an `is_error` tool result and change course? (L03)_
+Yes. With NWS down, Claude retried once, then told the user it couldn't get a forecast and refused to guess. That's a model choice, though, so `MAX_ERRORS` enforces it in code.
 - [ ] _When the turn limit hits, the last `tool_use` is left unanswered in `messages`. Does that matter if a run is resumed later? (L09 typed state)_
-- [ ] _What's the right `MAX_TURNS` for Sentinel? Pick it from the 30-turn cost measurement. (L03)_
+- [X] _What's the right `MAX_TURNS` for Sentinel? Pick it from the 30-turn cost measurement. (L03)_
+6: a normal run with one retry is 3 calls, × 2 for headroom. A runaway capped at 6 costs ~$0.0016 vs. $0.030 at 30. Revisit in L04 when `list_jobs` makes normal runs longer.
 - [ ] _`tsx` runs code with type errors; only the editor or `pnpm typecheck` catches them. Add typecheck to CI. (L07)_
 
+## Lesson 03 - Agent loop by hand
+- [ ] _Haiku 5.5 replies start with a `thinking` block (empty text, long `signature`). My loop pushes `reply.content` back unchanged, which is required. What's in it, and does it count toward cost? (L08 tracing, L20 cost)_
+- [ ] _The turn limit is checked before the model call, so after call 30 the tools still ran (a 31st NWS request) and that result was never sent. Should the check also run before tools? (L09 typed state)_
+- [ ] _Retrying a failed NWS call is a decision Claude made itself. Should retries with backoff live in code instead, before the model ever sees the error? (L15 tool hardening)_
+- [ ] _Break 2 used `tool_choice: "any"` (plumbing, `FORCE_TOOL=1`) to force a tool call every turn. When would Sentinel force a tool on purpose? (L05)_
+- [ ] _The question is hardcoded in `loop.ts`. Take it from the command line or from seed jobs. (L04)_
+
 ## Parked terms
-- [ ] **agents**: add to GLOSSARY in L03, linked to the hand-built loop.
-- [ ] **workflows**: add in L03, contrasted with agents (which steps are fixed code vs. model decisions).
+- [X] **agents**: add to GLOSSARY in L03, linked to the hand-built loop.
+- [X] **workflows**: add in L03, contrasted with agents (which steps are fixed code vs. model decisions).
 - [ ] **context window**, **hard vs. soft context failure** (from L00): add in L04 with the 200-jobs break.
 - [ ] **tool_choice** (from L00): add in L05, when code first sets it.

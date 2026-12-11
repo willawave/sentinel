@@ -30,3 +30,12 @@ A term only goes in once there's code in the repo that uses it. Terms are groupe
 - **turn limit:** A hard cap on model calls (`MAX_TURNS = 10`), checked at the *top* of each lap so it fires before paying for another call. Hitting it logs `STOPPED` as a failure, not `DONE`. Break 1: without it, a stub that always asks ran 62 laps in 5 seconds.
 - **stop reason (revisited):** The model *labels* its reply (`tool_use` = "I need something", `end_turn` = "I'm finished"). It can't stop the loop: my code reads the label and `break`s. My first loop ignored it and kept calling a model that said `end_turn`.
 - **tool_result / tool_use_id (revisited):** Pushed as a `user` message with `tool_use_id: toolUse.id`. The fake model enforces the same pairing as the real API and returns a 400 if a `tool_use` goes unanswered. Break 2: an unknown tool name gets a `tool_result` with `is_error: true`, not a silent run of the wrong tool.
+
+## Lesson 03: Agent loop by hand ([code](https://github.com/willawave/sentinel/tree/lesson-03))
+
+- **agent:** An LLM calling tools in a loop to reach a goal, where the *model* picks the next step and *my code* enforces the limits. `loop.ts` is an agent: Claude decided to ask for Omaha and Lincoln in one turn, and to retry once when NWS failed.
+- **workflow:** LLM calls and tools run along a path fixed in code. Lesson 02's `index.ts` is a workflow: exactly two calls, in the same order, every time. Use one when the steps are known in advance; it's cheaper and more predictable than an agent.
+- **error budget:** A code-enforced cap on *consecutive* failed tool turns (`MAX_ERRORS = 2`), reset by any clean turn. It lets the model recover from one bad turn but not keep retrying forever. Break 1: Claude happened to give up after one retry, but that's a model choice; the budget makes the stop a guarantee.
+- **turn limit (revisited):** Now `MAX_TURNS = 6` (normal run with one retry × 2). Break 2 forced a tool call every turn: each call added 615 input tokens, call 30 cost 17× call 1, and 30 calls cost $0.030 vs. ~$0.0016 capped at 6.
+- **tool_result (revisited):** One `user` message per turn holds a `tool_result` for *every* `tool_use` in the reply. Answering only the first (`.find()`) got a 400 from the real API; a throw inside a tool becomes an `is_error` result (`try/catch`) instead of a crash.
+

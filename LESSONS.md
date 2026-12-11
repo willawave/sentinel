@@ -18,3 +18,11 @@
 **Learned:** I predicted a fake model meant NWS wouldn't be called. It was, because only the model was faked; my code makes every outside call. The model only labels its reply; my code decides when to stop.
 **Client version:** The AI is an input/output system that receives and returns messages. The AI decides the weather forecasts it needs, the code then gets those forecasts from the NWS API, and the AI formulates its suggestions based on the forecast data my code gives it.
 **Anchor:** The model is just another system under test that returns messages. This is like a forecaster working from model guidance: the NWS data is the guidance, the AI turns it into a recommendation, and my code runs the office around it.
+
+## Lesson 03 - Agent loop by hand
+**Built:** Swapped the fake model for real Claude (one line), then hardened my `loop.ts`: it answers *every* tool request in one `user` message, turns a thrown tool into an `is_error` result, and has three stops: `end_turn`, `MAX_TURNS = 6` and `MAX_ERRORS = 2` consecutive failed tool turns.
+**Broke:** (1) Omaha + Lincoln: Claude asked for both in one reply; answering only the first got a 400 from the API. (2) NWS down: the first throw crashed the process on turn 1, so the turn limit never mattered; after `try/catch`, Claude retried once and then refused to guess. My first interlock never fired because its counter was declared inside the loop. (3) Forced a tool call every turn for 30 turns: +615 input tokens per call, call 30 cost 17× call 1, and the total ($0.030) curved upward.
+**Learned:** I predicted Claude would retry until the limit; it gave up after one retry, but that's its choice, not a guarantee. The model only signals; my code decides when the loop is allowed to continue.
+**Client version:** An agent loop is stopped after 6 calls, when a tool keeps failing, or when the model signals to the code it is done. The code always stops an agent loop.
+**Anchor:** An agent loop's stop conditions are like when a test reaches its test exit criteria, either pass, timeout, or abort. With a "pass", the model signals to the code it has what it needs, with a "timeout" the loop isn't converging and the code shuts it down to avoid runaway costs, and with an "abort" the code stops the loop after 2 errors (which are usually NWS API errors).
+
