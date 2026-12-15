@@ -41,12 +41,7 @@ while (true) {
     "BLOCKS:",
     reply.content.map((b) => b.type),
   );
-  // console.log(JSON.stringify(reply, null, 2));
   messages.push({ role: "assistant", content: reply.content });
-  // if (reply.stop_reason !== "tool_use") {
-  //   console.log(`DONE: ${reply.stop_reason}`);
-  //   break;
-  // }
   for (const block of reply.content) {
     if (block.type === "text") console.log(block.text);
   }
@@ -110,5 +105,3 @@ while (true) {
   }
   count++;
 }
-
-// console.log("FULL_CONVERSATION:", JSON.stringify(messages, null, 2));
