@@ -20,15 +20,18 @@ Yes. Anthropic has an official Python SDK, and most agent tutorials and framewor
 - [X] _Instead of stateless calls, can we use memories similar to how Claude Code uses memories?_
 Memory doesn't replace stateless calls; it's built on them. Claude Code loads CLAUDE.md and memory files into the prompt each session, so the model still sees only what's sent. Memory means sending a few chosen facts instead of the whole history, which keeps per-call cost flat. The risk is retrieving the wrong thing. Built in L09 (typed state) and L12 (SQL Connect + similarity retrieval).
 
-- [ ] _What would 30 turns actually cost? Measure it in Lesson 03._
-- [ ] _When should I use `countTokens` before sending vs. `usage` (L04)_
+- [X] _What would 30 turns actually cost? Measure it in Lesson 03._
+Measured in L03 with `FORCE_TOOL=1`: each call added ~615 input tokens, call 30 cost 17x call 1, and 30 calls cost $0.030 vs. ~$0.0016 capped at `MAX_TURNS = 6`.
+- [X] _When should I use `countTokens` before sending vs. `usage` (L04)_
+`usage` (the `in=`/`out=` numbers) is the receipt: what a call actually cost, known only after you've paid. `countTokens` is a pre-flight check: it measures a request's input size *before* you send it. In L04 every check was after the fact (`in=632` revealed the `[object Object]` bug; 19k tokens showed up only once the 150-job run had been paid for). Use `countTokens` when the input size varies with the data, e.g., a job list that can be 7 or 150 jobs, so code can split or trim before spending. Still to try in code: wire it in when batching (L20).
 
 ## Lesson 02 - First tool
 - [X] _What exactly is in call 2's `messages`?_
 `[0] user` question → `[1] assistant` call 1's content (the `tool_use` block) → `[2] user` the `tool_result`. `tools`, `system` and `model` are top-level parameters, not messages, but they're resent on every call too.
 - [X] _Why is `max_tokens` dangerous in the middle of a `tool_use`?_
 The cap can cut off the `input` JSON, leaving a call that looks valid but is missing arguments. Treat `stop_reason: max_tokens` as a failure and never run that tool call.
-- [ ] _The model doesn't know today's date. It worked out "tomorrow = Tue Dec 8" from NWS period names. Pass the run date explicitly (L04)._
+- [X] _The model doesn't know today's date. It worked out "tomorrow = Tue Dec 8" from NWS period names. Pass the run date explicitly (L04)._
+Done in L04: `system` prompt carries `Today is <weekday>, <date>`. Without it the model still inferred the date from forecast labels, but only after call 1, and not at all if NWS is down.
 - [ ] _When should I force `tool_choice` (`any` / `{type: "tool"}`) instead of `auto`? (L05 structured output)_
 - [ ] _In run B the model asked "which London?" instead of guessing. How do we make ambiguity a scored behavior? (L06 evals, L10 wrong assumptions)_
 
@@ -41,14 +44,24 @@ Yes. With NWS down, Claude retried once, then told the user it couldn't get a fo
 - [ ] _`tsx` runs code with type errors; only the editor or `pnpm typecheck` catches them. Add typecheck to CI. (L07)_
 
 ## Lesson 03 - Agent loop by hand
-- [ ] _Haiku 5.5 replies start with a `thinking` block (empty text, long `signature`). My loop pushes `reply.content` back unchanged, which is required. What's in it, and does it count toward cost? (L08 tracing, L20 cost)_
+- [X] _Haiku 5.5 replies start with a `thinking` block (empty text, long `signature`). My loop pushes `reply.content` back unchanged, which is required. What's in it, and does it count toward cost? (L08 tracing, L20 cost)_
+Partly answered in L04: thinking is billed as output tokens and comes out of the same `max_tokens` budget as the answer. It was ~$0.0028 of a $0.0033 run, and at 2,000 (and later 8,000 with ~150 jobs) it used the entire budget. Can thinking be capped separately? (L20)
 - [ ] _The turn limit is checked before the model call, so after call 30 the tools still ran (a 31st NWS request) and that result was never sent. Should the check also run before tools? (L09 typed state)_
 - [ ] _Retrying a failed NWS call is a decision Claude made itself. Should retries with backoff live in code instead, before the model ever sees the error? (L15 tool hardening)_
 - [ ] _Break 2 used `tool_choice: "any"` (plumbing, `FORCE_TOOL=1`) to force a tool call every turn. When would Sentinel force a tool on purpose? (L05)_
-- [ ] _The question is hardcoded in `loop.ts`. Take it from the command line or from seed jobs. (L04)_
+- [X] _The question is hardcoded in `loop.ts`. Take it from the command line or from seed jobs. (L04)_
+L04: the jobs now come from seed data; the question is still hardcoded. Revisit when the dashboard asks questions (L13).
+
+## Lesson 04 - Second tool + reasoning
+- [ ] _Jobs are added and finished during the day. Each hourly run gets a fresh snapshot, but a reschedule approved hours after the run could act on a job that already moved. Re-check the job right before acting. (L10 stale plans, L13 approvals)_
+- [ ] _I want detailed per-job output, even for low-risk jobs, because it adds value for customers. At 150+ jobs, do it with a short structured verdict per job turned into text by code (L05), or by batching calls per city/day (L20)._
+- [ ] _Most risk checks are arithmetic (`35 < 40°F`, wind > 20 mph). Should code apply the thresholds and the model only judge borderline cases and write the explanation? (L05, L10)_
+- [ ] _Order test not run: with a large job list, does putting the question before vs. after the data change the answer? (L07, once the scorer can measure it)_
+- [ ] _Compare preloaded jobs vs. the `list_jobs` tool on the same question: calls, tokens, cost, accuracy. The tool is one line away in `real-model.ts`. (L14 tool choice)_
+- [ ] _`MAX_TURNS = 6` still fits: a normal run is 2 calls. Revisit when runs include reschedules (L10)._
 
 ## Parked terms
 - [X] **agents**: add to GLOSSARY in L03, linked to the hand-built loop.
 - [X] **workflows**: add in L03, contrasted with agents (which steps are fixed code vs. model decisions).
-- [ ] **context window**, **hard vs. soft context failure** (from L00): add in L04 with the 200-jobs break.
+- [X] **context window**, **hard vs. soft context failure** (from L00): add in L04 with the 200-jobs break.
 - [ ] **tool_choice** (from L00): add in L05, when code first sets it.

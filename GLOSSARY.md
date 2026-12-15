@@ -39,3 +39,9 @@ A term only goes in once there's code in the repo that uses it. Terms are groupe
 - **turn limit (revisited):** Now `MAX_TURNS = 6` (normal run with one retry × 2). Break 2 forced a tool call every turn: each call added 615 input tokens, call 30 cost 17× call 1, and 30 calls cost $0.030 vs. ~$0.0016 capped at 6.
 - **tool_result (revisited):** One `user` message per turn holds a `tool_result` for *every* `tool_use` in the reply. Answering only the first (`.find()`) got a 400 from the real API; a throw inside a tool becomes an `is_error` result (`try/catch`) instead of a crash.
 
+## Lesson 04: Second tool + reasoning ([code](https://github.com/willawave/sentinel/tree/lesson-04))
+
+- **context window:** Everything the model can see on one call: the `system` prompt, the tool definitions, and the whole `messages` array, up to a fixed token limit (~200k for Haiku). The model has no other memory. `in=` on each `[real model]` line is its size. Call 2 of a normal run was 6,924 tokens: system (date) + `get_forecast` definition + [1] question and jobs, [2] 7 forecast requests, [3] 7 forecasts.
+- **hard vs. soft context failure:** *Hard:* the request doesn't fit the window, and the API rejects it with an error. *Soft:* it fits but is too much to work through well. Break: ~150 jobs (24k tokens, far under the limit) used all 8,000 output tokens on thinking and returned no answer and no error.
+- **system prompt:** Standing context passed as a top-level `system` parameter, not a message, and resent (and paid for) on every call. Mine holds today's date, so the model reads every job with the right "today" from call 1 instead of inferring it from forecast labels.
+
