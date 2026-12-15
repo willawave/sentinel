@@ -46,6 +46,10 @@ export interface ForecastPeriod {
 }
 
 export interface Forecast {
+  // Lesson 4: echo the point that was asked for. NWS labels Elkhorn's grid "Omaha, NE"
+  // (nearest reference city), so without this the model couldn't match results to jobs
+  // and spent a whole extra turn re-fetching Omaha.
+  requested: { lat: number; lon: number };
   location: string; // nearest NWS reference city, e.g. "Omaha, NE"
   office: string; // NWS forecast office, e.g. "OAX"
   generatedAt: string;
@@ -100,6 +104,7 @@ export async function getForecast(lat: number, lon: number): Promise<Forecast> {
   const fc = await nwsGet<ForecastResponse>(meta.properties.forecast);
 
   return {
+    requested: { lat, lon },
     location: where ? `${where.city}, ${where.state}` : point,
     office: meta.properties.gridId,
     generatedAt: fc.properties.generatedAt,

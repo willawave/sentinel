@@ -2,11 +2,11 @@
 //
 // Plumbing you can use (Claude wrote these):
 import type Anthropic from "@anthropic-ai/sdk";
+import { addDays, todayISO, weekday } from "./dates.ts";
 import { type Script } from "./fake-model.ts";
 import { realModel } from "./real-model.ts";
 import { getForecast } from "./tools/get-forecast.ts";
 import { listJobs } from "./tools/list-jobs.ts";
-import { todayISO, addDays } from "./dates.ts";
 
 // Run with:  pnpm loop                 (normal script)
 //            pnpm loop forever         (Break 1)
@@ -15,12 +15,13 @@ const script = (process.argv[2] ?? "normal") as Script;
 
 const today = todayISO();
 const jobs = listJobs(today, addDays(today, 2));
+const system = `Today is ${weekday(today)}, ${today}. Times are America/Chicago.`;
 
 // The conversation. The fake model, like the real one, sees ONLY this array.
 const messages: Anthropic.MessageParam[] = [
   {
     role: "user",
-    content: `What's the weather risk for ${JSON.stringify(jobs)}? One line per job: risk level and the reason.`,
+    content: `Which of these jobs are at weather risk? One line per job: risk level and reason.\n\n${JSON.stringify(jobs)}`,
   },
 ];
 
@@ -35,7 +36,7 @@ while (true) {
     console.log(`STOPPED: hit max turns (${MAX_TURNS}) - agent did not finish`);
     break;
   }
-  const reply = await realModel(messages);
+  const reply = await realModel(messages, system);
   console.log(
     "BLOCKS:",
     reply.content.map((b) => b.type),
