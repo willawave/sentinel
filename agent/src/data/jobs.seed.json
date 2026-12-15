@@ -1,0 +1,24 @@
+{
+  "company": "Prairie Line Exteriors (fictional seed company, Omaha NE)",
+  "note": "dayOffset is days from today. The loader turns it into a real date so the seed never goes stale.",
+  "jobs": [
+    { "id": "J-101", "customer": "Halvorsen residence", "service": "roofing", "description": "Tear-off and reshingle, 28 squares", "city": "Omaha, NE", "lat": 41.2565, "lon": -95.9345, "dayOffset": 0, "startTime": "08:00", "durationHours": 9, "notes": "Steep 8/12 pitch. Dumpster already on site." },
+    { "id": "J-102", "customer": "Kessler Dental", "service": "holiday_lights", "description": "Commercial holiday lighting install, 2-story facade", "city": "Lincoln, NE", "lat": 40.8136, "lon": -96.7026, "dayOffset": 1, "startTime": "09:00", "durationHours": 5, "notes": "Boom lift rental booked; must be lit by Dec 18 open house." },
+    { "id": "J-103", "customer": "Ortega residence", "service": "concrete", "description": "Pour 24x20 ft garage slab", "city": "Papillion, NE", "lat": 41.1544, "lon": -96.0422, "dayOffset": 1, "startTime": "07:00", "durationHours": 6, "notes": "Ready-mix truck ordered for 7:00. Curing blankets in the truck." },
+    { "id": "J-104", "customer": "Brandt residence", "service": "roofing", "description": "Storm-damage repair, replace ~4 squares", "city": "Council Bluffs, IA", "lat": 41.2619, "lon": -95.8608, "dayOffset": 1, "startTime": "08:30", "durationHours": 4, "notes": "Insurance adjuster wants photos before work starts." },
+    { "id": "J-105", "customer": "Fremont Public Library", "service": "gutters", "description": "Replace 160 ft of seamless gutter", "city": "Fremont, NE", "lat": 41.4333, "lon": -96.4981, "dayOffset": 2, "startTime": "08:00", "durationHours": 7, "notes": "Ladder work on 2nd floor. Library open during work." },
+    { "id": "J-106", "customer": "Nguyen residence", "service": "exterior_paint", "description": "Paint detached garage, cold-weather latex", "city": "Bellevue, NE", "lat": 41.1544, "lon": -95.9146, "dayOffset": 2, "startTime": "10:00", "durationHours": 5, "notes": "Customer asked to finish before family arrives Dec 20." },
+    { "id": "J-107", "customer": "Elkhorn Ridge HOA", "service": "tree_work", "description": "Remove two dead ash trees near clubhouse", "city": "Elkhorn, NE", "lat": 41.2861, "lon": -96.2364, "dayOffset": 2, "startTime": "08:00", "durationHours": 6, "notes": "Bucket truck. Trees lean toward the parking lot." },
+    { "id": "J-108", "customer": "Pruitt residence", "service": "roofing", "description": "Reshingle garage roof, 6 squares", "city": "Lincoln, NE", "lat": 40.8136, "lon": -96.7026, "dayOffset": 3, "startTime": "08:00", "durationHours": 6, "notes": "Low-slope section near the back." },
+    { "id": "J-109", "customer": "Westroads Animal Clinic", "service": "holiday_lights", "description": "Roofline and tree lighting", "city": "Omaha, NE", "lat": 41.2565, "lon": -95.9345, "dayOffset": 3, "startTime": "13:00", "durationHours": 4, "notes": "Single-story. Ladders only." },
+    { "id": "J-110", "customer": "Carver residence", "service": "concrete", "description": "Replace front walk, 40 ft", "city": "Omaha, NE", "lat": 41.2565, "lon": -95.9345, "dayOffset": 5, "startTime": "07:30", "durationHours": 5, "notes": "Customer flexible on date." }
+  ],
+  "weatherLimits": {
+    "roofing": "No work in rain, snow, or ice on the deck. Stop if sustained wind > 20 mph or gusts > 30 mph. Shingles need >= 40°F to seal.",
+    "concrete": "No pour if rain is expected within 12 h of the pour. Air temperature >= 40°F and rising at pour time; no freeze within 48 h unless blanketed.",
+    "exterior_paint": "Cold-weather latex needs >= 35°F during application and 24 h after. Dry surface, no rain within 4 h after painting.",
+    "holiday_lights": "Lift or ladder work: no work with sustained wind > 25 mph, ice, or lightning.",
+    "gutters": "Ladder work: no work with sustained wind > 25 mph, ice, or lightning.",
+    "tree_work": "No felling with sustained wind > 20 mph or any lightning. Avoid frozen, saturated ground for the bucket truck."
+  }
+}

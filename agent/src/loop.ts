@@ -5,17 +5,22 @@ import type Anthropic from "@anthropic-ai/sdk";
 import { type Script } from "./fake-model.ts";
 import { realModel } from "./real-model.ts";
 import { getForecast } from "./tools/get-forecast.ts";
+import { listJobs } from "./tools/list-jobs.ts";
+import { todayISO, addDays } from "./dates.ts";
 
 // Run with:  pnpm loop                 (normal script)
 //            pnpm loop forever         (Break 1)
 //            pnpm loop unknown-tool    (Break 2)
 const script = (process.argv[2] ?? "normal") as Script;
 
+const today = todayISO();
+const jobs = listJobs(today, addDays(today, 2));
+
 // The conversation. The fake model, like the real one, sees ONLY this array.
 const messages: Anthropic.MessageParam[] = [
   {
     role: "user",
-    content: "What's the weather risk for a roofing job in Omaha tomorrow?",
+    content: `What's the weather risk for ${JSON.stringify(jobs)}? One line per job: risk level and the reason.`,
   },
 ];
 
@@ -31,10 +36,25 @@ while (true) {
     break;
   }
   const reply = await realModel(messages);
+  console.log(
+    "BLOCKS:",
+    reply.content.map((b) => b.type),
+  );
   // console.log(JSON.stringify(reply, null, 2));
   messages.push({ role: "assistant", content: reply.content });
+  // if (reply.stop_reason !== "tool_use") {
+  //   console.log(`DONE: ${reply.stop_reason}`);
+  //   break;
+  // }
+  for (const block of reply.content) {
+    if (block.type === "text") console.log(block.text);
+  }
+  if (reply.stop_reason === "end_turn") {
+    console.log("DONE: end_turn");
+    break;
+  }
   if (reply.stop_reason !== "tool_use") {
-    console.log(`DONE: ${reply.stop_reason}`);
+    console.log(`STOPPED: ${reply.stop_reason} - answer incomplete`);
     break;
   }
   const toolUse = reply.content.filter((b) => b.type === "tool_use");

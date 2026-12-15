@@ -1,6 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { callCost } from "./cost.ts";
 import { getForecastTool } from "./tools/get-forecast.ts";
+import { listJobsTool } from "./tools/list-jobs.ts";
 
 // Lesson 3 · PLUMBING (Claude wrote this; you don't need to edit it).
 //
@@ -20,12 +21,23 @@ const client = new Anthropic();
 let calls = 0;
 let runningCost = 0;
 
-export async function realModel(messages: Anthropic.MessageParam[]): Promise<Anthropic.Message> {
+// Lesson 4: optional `system` prompt. It's a top-level parameter, not a message,
+// but like `tools` it's resent (and paid for) on every call.
+export async function realModel(
+  messages: Anthropic.MessageParam[],
+  system?: string,
+): Promise<Anthropic.Message> {
   calls++;
   const reply = await client.messages.create({
     model: MODEL,
-    max_tokens: 1000,
+    // Lesson 4: thinking tokens come out of the SAME max_tokens budget as the answer.
+    // At 2000, call 2 spent everything thinking about 10 jobs x 7 forecasts and wrote nothing.
+    max_tokens: 8000,
+    // Lesson 4: jobs are preloaded by loop.ts (code decides the range), so the model gets
+    // only get_forecast. To compare with the tool version, swap in the commented line.
     tools: [getForecastTool],
+    // tools: [getForecastTool, listJobsTool],
+    ...(system ? { system } : {}),
     // Lesson 3 Break 2: FORCE_TOOL=1 sets tool_choice "any", so the model MUST call a tool
     // every turn. It can never answer, so it never says end_turn. Only your code can stop it.
     ...(process.env.FORCE_TOOL === "1" ? { tool_choice: { type: "any" as const } } : {}),
