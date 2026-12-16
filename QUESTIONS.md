@@ -33,6 +33,7 @@ The cap can cut off the `input` JSON, leaving a call that looks valid but is mis
 - [X] _The model doesn't know today's date. It worked out "tomorrow = Tue Dec 8" from NWS period names. Pass the run date explicitly (L04)._
 Done in L04: `system` prompt carries `Today is <weekday>, <date>`. Without it the model still inferred the date from forecast labels, but only after call 1, and not at all if NWS is down.
 - [ ] _When should I force `tool_choice` (`any` / `{type: "tool"}`) instead of `auto`? (L05 structured output)_
+Partly answered in L05: not needed for the final answer. Sending the schema with the request (`output_config.format`) shapes the answer and leaves the model free to call `get_forecast` first. Still open for tools themselves. (L14)
 - [ ] _In run B the model asked "which London?" instead of guessing. How do we make ambiguity a scored behavior? (L06 evals, L10 wrong assumptions)_
 
 ## Lesson 02.5 - Loop vs. fake model
@@ -55,13 +56,20 @@ L04: the jobs now come from seed data; the question is still hardcoded. Revisit 
 ## Lesson 04 - Second tool + reasoning
 - [ ] _Jobs are added and finished during the day. Each hourly run gets a fresh snapshot, but a reschedule approved hours after the run could act on a job that already moved. Re-check the job right before acting. (L10 stale plans, L13 approvals)_
 - [ ] _I want detailed per-job output, even for low-risk jobs, because it adds value for customers. At 150+ jobs, do it with a short structured verdict per job turned into text by code (L05), or by batching calls per city/day (L20)._
+Partly answered in L05: every job now gets a structured verdict and reason. Not re-tested at 150+ jobs.
 - [ ] _Most risk checks are arithmetic (`35 < 40°F`, wind > 20 mph). Should code apply the thresholds and the model only judge borderline cases and write the explanation? (L05, L10)_
 - [ ] _Order test not run: with a large job list, does putting the question before vs. after the data change the answer? (L07, once the scorer can measure it)_
 - [ ] _Compare preloaded jobs vs. the `list_jobs` tool on the same question: calls, tokens, cost, accuracy. The tool is one line away in `real-model.ts`. (L14 tool choice)_
 - [ ] _`MAX_TURNS = 6` still fits: a normal run is 2 calls. Revisit when runs include reschedules (L10)._
 
+## Lesson 05 - Structured output
+- [ ] _J-103 came back moderate, high, then moderate across three runs of the same question. Which is correct, and how many runs does it take to trust a verdict? (L06 evals)_
+- [ ] _One J-103 reason used Thursday night's low to judge a Thursday 7 AM pour. The tool returns 12-hour periods, so the model guesses morning temperatures. Would an hourly forecast fix it? (L06 to measure, L14 for the tool)_
+- [ ] _When a report is rejected, the loop just stops. Should it send the error back and let the model try once more? (L15 tool hardening)_
+- [ ] _`findJobProblems()` doesn't catch the same job reported twice, possibly with two different levels. (L06)_
+
 ## Parked terms
 - [X] **agents**: add to GLOSSARY in L03, linked to the hand-built loop.
 - [X] **workflows**: add in L03, contrasted with agents (which steps are fixed code vs. model decisions).
 - [X] **context window**, **hard vs. soft context failure** (from L00): add in L04 with the 200-jobs break.
-- [ ] **tool_choice** (from L00): add in L05, when code first sets it.
+- [ ] **tool_choice** (from L00): L05 didn't need it. Add in L14 (tool choice).

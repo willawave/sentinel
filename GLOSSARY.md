@@ -45,3 +45,8 @@ A term only goes in once there's code in the repo that uses it. Terms are groupe
 - **hard vs. soft context failure:** *Hard:* the request doesn't fit the window, and the API rejects it with an error. *Soft:* it fits but is too much to work through well. Break: ~150 jobs (24k tokens, far under the limit) used all 8,000 output tokens on thinking and returned no answer and no error.
 - **system prompt:** Standing context passed as a top-level `system` parameter, not a message, and resent (and paid for) on every call. Mine holds today's date, so the model reads every job with the right "today" from call 1 instead of inferring it from forecast labels.
 
+## Lesson 05: Structured output ([code](https://github.com/willawave/sentinel/tree/lesson-05))
+
+- **structured output:** The model's final answer as data in a shape I define, instead of prose. `realModel(messages, system, RiskReportSchema)` sends the schema with the request, and the reply comes back as JSON with a `risks` list. Code can then act on one field (`level === JobRiskEnum.HIGH`) instead of searching a paragraph for "High".
+- **schema validation:** Checking data against a schema while the program runs, before trusting it. In `parseRisks()`: gate 1 is `JSON.parse` (is it JSON?), gate 2 is `RiskReportSchema.safeParse` (does it match the form?). A TypeScript type can't do this, because types disappear at run time.
+- **shape vs. truth:** A schema proves the form is filled in correctly, not that what's on it is true. `J-999` passes `z.string()`; `findJobProblems()` catches it by comparing against the real schedule. Whether a verdict is *right* needs evals (L06).
