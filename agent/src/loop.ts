@@ -5,8 +5,10 @@ import type Anthropic from "@anthropic-ai/sdk";
 import { addDays, todayISO, weekday } from "./dates.ts";
 import { type Script } from "./fake-model.ts";
 import { realModel } from "./real-model.ts";
+import { parseRisks, RiskReportSchema } from "./risk.ts";
 import { getForecast } from "./tools/get-forecast.ts";
 import { listJobs } from "./tools/list-jobs.ts";
+import { findJobProblems } from "./risk.ts";
 
 // Run with:  pnpm loop                 (normal script)
 //            pnpm loop forever         (Break 1)
@@ -36,7 +38,7 @@ while (true) {
     console.log(`STOPPED: hit max turns (${MAX_TURNS}) - agent did not finish`);
     break;
   }
-  const reply = await realModel(messages, system);
+  const reply = await realModel(messages, system, RiskReportSchema);
   console.log(
     "BLOCKS:",
     reply.content.map((b) => b.type),
@@ -46,7 +48,23 @@ while (true) {
     if (block.type === "text") console.log(block.text);
   }
   if (reply.stop_reason === "end_turn") {
-    console.log("DONE: end_turn");
+    const text = reply.content
+      .filter((b) => b.type === "text")
+      .map((b) => b.text)
+      .join("");
+    const result = parseRisks(text);
+    if (result.ok) {
+      console.table(result.report.risks);
+      const scheduleIds = jobs.jobs.map((j) => j.id);
+      const problems = findJobProblems(result.report, scheduleIds);
+      if (problems.length > 0) {
+        console.log(`STOPPED: bad report - ${problems.join(", ")}`);
+      } else {
+        console.log("DONE: valid risk report");
+      }
+    } else {
+      console.log(`STOPPED: Parse Risk Error - ${result.error}`);
+    }
     break;
   }
   if (reply.stop_reason !== "tool_use") {
