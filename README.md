@@ -8,6 +8,8 @@ Built for weather-sensitive operations: roofing, ag spraying, concrete, construc
 
 > **Status:** in active development, built in public one lesson at a time.
 > Currently on **Lesson 5 of 24**. See [LESSONS.md](LESSONS.md) for the build log.
+>
+> **Working today:** the agent reads seed jobs, fetches live NWS forecasts, and returns a risk level and reason for each job as validated JSON.
 
 ---
 
@@ -48,7 +50,8 @@ git clone https://github.com/willawave/sentinel.git
 cd sentinel/agent
 pnpm install
 cp ../.env.example ../.env   # add your ANTHROPIC_API_KEY
-pnpm exec tsx src/index.ts
+pnpm check-risk              # test the report validator (no API calls)
+pnpm loop                    # run the agent on the seed jobs (about $0.003)
 ```
 
 ## Data and safety

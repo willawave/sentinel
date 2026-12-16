@@ -38,7 +38,7 @@ export async function realModel(
     // Lesson 4: thinking tokens come out of the SAME max_tokens budget as the answer.
     // At 2000, call 2 spent everything thinking about 10 jobs x 7 forecasts and wrote nothing.
     // Lesson 5: MAX_TOKENS=1500 pnpm loop lowers the cap for one run.
-    max_tokens: Number(process.env.MAX_TOKENS ?? 2000),
+    max_tokens: Number(process.env.MAX_TOKENS ?? 8000),
     // Lesson 4: jobs are preloaded by loop.ts (code decides the range), so the model gets
     // only get_forecast. To compare with the tool version, swap in the commented line.
     tools: [getForecastTool],
